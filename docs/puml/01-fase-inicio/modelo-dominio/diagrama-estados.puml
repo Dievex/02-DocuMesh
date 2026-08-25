@@ -1,0 +1,9 @@
+@startuml diagrama-estados
+hide empty description
+
+[*] --> Pendiente : Editor/Administrador sube una nueva versión y elige aprobador
+Pendiente --> Aprobado : el aprobador aprueba la versión
+Pendiente --> Rechazado : el aprobador rechaza la versión
+Aprobado --> [*]
+Rechazado --> [*]
+@enduml

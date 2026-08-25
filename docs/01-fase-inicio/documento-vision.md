@@ -58,7 +58,7 @@ DocuMesh se despliega inicialmente **on-premise para una única planta**: Maflow
 |---|---|---|
 | Operario | Rol por defecto del visor público: solo lectura de documentación publicada, sin necesidad de iniciar sesión | Personal de planta en general (operarios, responsables de línea...) |
 | Editor | Crea y mantiene fichas de documento, sube nuevas versiones de archivo; requiere sesión iniciada | Departamento de Métodos y Tiempos |
-| Administrador | Gestiona catálogos maestros (categorías, tipos, departamentos) y la estructura línea/pieza/fase; requiere sesión iniciada | TI o responsable funcional del sistema |
+| Administrador | Gestiona catálogos maestros (categorías, tipos, departamentos) y la estructura línea/pieza/fase/operación; requiere sesión iniciada | TI o responsable funcional del sistema |
 
 > El rol Operario es implícito: es el acceso por defecto al visor público, sin autenticación. Solo Editor y Administrador requieren inicio de sesión (backoffice).
 >
@@ -73,7 +73,7 @@ El visor público (rol Operario) se consulta desde navegador web estándar en pl
 |---|---|---|---|---|
 | Encontrar la documentación de una pieza/fase concreta | Alta | Operario | Navegación fija línea → pieza → fase | Misma navegación, sobre modelo de datos limpio |
 | Buscar un documento sin conocer su ubicación exacta en el árbol | Alta | Operario | No existe | Buscador transversal por referencia/tipo/línea |
-| Reutilizar un mismo documento en varias líneas/piezas/fases sin duplicar el archivo | Alta | Editor | Lógica ad-hoc, poco fiable | Tabla de asignación polimórfica (`asignacion_documento`) |
+| Reutilizar un mismo documento en varias líneas/piezas/fases/operaciones sin duplicar el archivo | Alta | Editor | Lógica ad-hoc, poco fiable | Tabla de asignación polimórfica (`asignacion_documento`) |
 | Mantener histórico de versiones de cada documento | Alta | Editor / Calidad | Existe ("Panel versiones") pero acoplado al sistema legado | Versionado explícito con autor y fecha |
 | Publicar un documento solo cuando está listo y ha sido validado | Alta | Editor / Calidad | Flag "Publicado" sin ningún control — lo activa quien sube el documento | Flujo de aprobación obligatorio por versión (ver §5); solo la versión aprobada es visible al Operario |
 | Marcar un documento como obsoleto sin borrarlo | Media | Editor | Flag "Obsoleto" | Mismo mecanismo |
@@ -91,7 +91,7 @@ Producto de reemplazo de un sistema legado interno de Maflow. En esta fase **no 
 | Beneficio para el usuario | Características que lo soportan |
 |---|---|
 | Encontrar documentación rápido | Navegación línea → pieza → fase, buscador transversal |
-| Confianza en que el documento consultado es la versión vigente | Versionado, flags de publicado/obsoleto |
+| Confianza en que el documento consultado es la versión vigente | Versionado con flujo de aprobación obligatorio, flag de obsoleto |
 | Reutilización real de un documento entre varios ámbitos | Tabla de asignación polimórfica |
 | Menor trabajo de mantenimiento documental | Catálogos maestros configurables (categoría, tipo, departamento) |
 | Visor accesible desde planta | Visor de PDF/imágenes embebido, sin login |
@@ -110,15 +110,15 @@ Producto de reemplazo de un sistema legado interno de Maflow. En esta fase **no 
 
 Nivel alto, sin detalle de flujo (eso vive en los Casos de Uso):
 
-1. **Navegación pública**: árbol línea → pieza → fase → documentos, igual que el sistema legado.
+1. **Navegación pública**: árbol línea → pieza → fase → operación, igual que el sistema legado. Cada nivel muestra tanto el enlace al siguiente como los documentos generales asignados a ese nivel — los documentos no cuelgan obligatoriamente del nivel más profundo (ver Feature 7).
 2. **Buscador transversal**: por referencia, tipo de documento o línea — capacidad nueva, no existe hoy.
 3. **Visor de documentos embebido**: PDF e imágenes, sin descarga obligatoria.
 4. **Gestión de documentos (backoffice)**: alta, edición de ficha, flags (destacado, obsoleto, obligatorio de apertura).
 5. **Versionado de documentos**: histórico de versiones por documento, con autor y fecha.
 6. **Flujo de aprobación de versiones (obligatorio)**: toda versión nueva queda `pendiente` hasta que un Editor o Administrador (puede ser el propio autor) la aprueba o la rechaza; solo una versión `aprobada` se publica y es visible al Operario.
-7. **Asignación de documentos a ámbitos**: un documento puede colgar de una línea, una pieza y/o una fase, sin duplicarse.
+7. **Asignación de documentos a ámbitos**: un documento puede colgar de una línea, una pieza, una fase y/o una operación, sin duplicarse.
 8. **Gestión de catálogos maestros**: categorías, tipos de documento y departamentos, configurables.
-9. **Gestión de la estructura de producción**: alta/edición de líneas, piezas y fases (hoja de ruta).
+9. **Gestión de la estructura de producción**: alta/edición de líneas, piezas, fases y operaciones (hoja de ruta).
 
 ---
 
@@ -138,7 +138,7 @@ Nivel alto, sin detalle de flujo (eso vive en los Casos de Uso):
 | Usabilidad | Un Operario debe poder llegar de la línea a un documento concreto en el mismo número de pasos (o menos) que en el sistema legado |
 | Disponibilidad | Orientado a uso en horario de planta; sin requisito de alta disponibilidad 24/7 en esta versión |
 | Trazabilidad | Toda nueva versión de un documento debe quedar registrada con autor y fecha; toda aprobación/rechazo debe quedar registrada con el usuario que la resolvió y la fecha; solo una versión aprobada es visible en el visor público |
-| Integridad | Un documento asignado a varios ámbitos (línea/pieza/fase) debe seguir siendo un único registro y un único archivo — nunca copias divergentes |
+| Integridad | Un documento asignado a varios ámbitos (línea/pieza/fase/operación) debe seguir siendo un único registro y un único archivo — nunca copias divergentes |
 | Portabilidad | El producto debe poder instalarse en un entorno nuevo sin dependencias ocultas de una infraestructura específica |
 
 ---
@@ -147,9 +147,9 @@ Nivel alto, sin detalle de flujo (eso vive en los Casos de Uso):
 
 Prioridad de features para la primera versión operativa (MVP / Fase 0), de mayor a menor:
 
-1. Modelo de datos y CRUD de la estructura de producción (línea, pieza, fase)
+1. Modelo de datos y CRUD de la estructura de producción (línea, pieza, fase, operación)
 2. Gestión de documentos con versionado, flujo de aprobación y flags (destacado/obsoleto/obligatorio)
-3. Tabla de asignación de documentos a ámbitos (línea/pieza/fase)
+3. Tabla de asignación de documentos a ámbitos (línea/pieza/fase/operación)
 4. Visor público con navegación equivalente al sistema legado (solo versiones aprobadas)
 5. Buscador transversal
 6. Gestión de catálogos maestros (categoría, tipo, departamento)
@@ -172,7 +172,7 @@ Fuera del MVP, como evolución explícita del producto (no descartada, solo secu
 ## 10. Apéndice
 
 - Glosario de términos → pendiente de crear.
-- Modelo de Dominio (conceptual) → pendiente de crear.
+- Modelo de Dominio (conceptual) → ver [modelo-dominio/](modelo-dominio/README.md).
 - Contexto original del proyecto → [CONTEXT.md](../../CONTEXT.md).
 
 ---

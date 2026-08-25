@@ -1,0 +1,95 @@
+@startuml diagrama-clases
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam packagePadding 25
+skinparam linetype polyline
+
+package "Estructura de Producción" {
+  class Linea {
+    +nombre
+    +orden
+    +activa
+  }
+  class Pieza {
+    +referenciaInterna
+    +referenciaCliente
+    +cliente
+    +nombre
+  }
+  class Fase {
+    +nombre
+    +orden
+  }
+  class Operacion {
+    +numero
+    +nombre
+    +orden
+  }
+}
+
+package "Gestión Documental" {
+  class Documento {
+    +referencia
+    +descripcion
+    +obligatorio
+    +destacado
+    +obsoleto
+  }
+  class VersionDocumento {
+    +numVersion
+    +archivoUrl
+    +fechaSubida
+    +changelog
+    +estado
+    +fechaResolucion
+  }
+  class AsignacionDocumento
+  class CategoriaDocumento {
+    +nombre
+  }
+  class TipoDocumento {
+    +nombre
+  }
+  class Departamento {
+    +nombre
+  }
+}
+
+package "Usuarios y Roles" {
+  class Usuario {
+    +nombre
+    +correo
+  }
+  class Editor
+  class Administrador
+}
+
+Linea "1" -- "*" Pieza : contiene
+Pieza "1" -- "*" Fase : contiene
+Fase "1" -- "*" Operacion : contiene
+
+Documento "*" --> "1" CategoriaDocumento : clasificado por
+Documento "*" --> "1" TipoDocumento : clasificado por
+Documento "*" --> "1" Departamento : pertenece a
+Documento "1" *-- "*" VersionDocumento : tiene
+Documento "1" *-- "*" AsignacionDocumento : se asigna mediante
+
+AsignacionDocumento --> "0..1" Linea
+AsignacionDocumento --> "0..1" Pieza
+AsignacionDocumento --> "0..1" Fase
+AsignacionDocumento --> "0..1" Operacion
+
+note right of AsignacionDocumento
+  Exactamente uno de Linea, Pieza, Fase
+  u Operacion debe estar establecido
+  por asignación ({xor})
+end note
+
+VersionDocumento --> "1" Usuario : autor
+VersionDocumento --> "1" Usuario : aprobador
+
+Usuario <|-- Editor
+Usuario <|-- Administrador
+@enduml
