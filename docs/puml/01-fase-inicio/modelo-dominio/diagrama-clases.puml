@@ -1,4 +1,5 @@
 @startuml diagrama-clases
+hide circles
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam nodesep 45
@@ -6,7 +7,7 @@ skinparam ranksep 70
 skinparam packagePadding 25
 skinparam linetype polyline
 
-package "Estructura de Producción" {
+package "Estructura de Produccion" {
   class Linea {
     +nombre
     +orden
@@ -29,7 +30,7 @@ package "Estructura de Producción" {
   }
 }
 
-package "Gestión Documental" {
+package "Gestion Documental" {
   class Documento {
     +referencia
     +descripcion
@@ -84,12 +85,12 @@ AsignacionDocumento --> "0..1" Operacion
 note right of AsignacionDocumento
   Exactamente uno de Linea, Pieza, Fase
   u Operacion debe estar establecido
-  por asignación ({xor})
+  por asignacion ({xor})
 end note
 
-VersionDocumento --> "1" Usuario : autor
-VersionDocumento --> "1" Usuario : aprobador
+VersionDocumento --> "1" Editor : autor
+VersionDocumento --> "1" Administrador : aprobador
 
 Usuario <|-- Editor
-Usuario <|-- Administrador
+Editor <|-- Administrador
 @enduml
