@@ -67,6 +67,22 @@ package "Usuarios y Roles" {
   class Administrador
 }
 
+package "Etiquetas" {
+  class TipoEtiqueta {
+    +nombre
+  }
+}
+
+note bottom of TipoEtiqueta
+  Catalogo de plantillas de etiqueta
+  (Bandera, Brida, Nissan Corto...),
+  administrado por Administrador.
+  Sin relaciones aun: el resto de la
+  generacion de etiquetas (que se
+  persiste, relacion con Pieza) se
+  define en Casos de Uso.
+end note
+
 Linea "1" -- "*" Pieza : contiene
 Pieza "1" -- "*" Fase : contiene
 Fase "1" -- "*" Operacion : contiene
@@ -79,11 +95,10 @@ Documento "1" *-- "*" AsignacionDocumento : se asigna mediante
 
 AsignacionDocumento --> "0..1" Linea
 AsignacionDocumento --> "0..1" Pieza
-AsignacionDocumento --> "0..1" Fase
 AsignacionDocumento --> "0..1" Operacion
 
 note right of AsignacionDocumento
-  Exactamente uno de Linea, Pieza, Fase
+  Exactamente uno de Linea, Pieza
   u Operacion debe estar establecido
   por asignacion ({xor})
 end note

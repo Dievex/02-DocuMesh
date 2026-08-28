@@ -77,6 +77,7 @@ El visor público (rol Operario) se consulta desde navegador web estándar en pl
 | Mantener histórico de versiones de cada documento | Alta | Editor / Calidad | Existe ("Panel versiones") pero acoplado al sistema legado | Versionado explícito con autor y fecha |
 | Publicar un documento solo cuando está listo y ha sido validado | Alta | Editor / Calidad | Flag "Publicado" sin ningún control — lo activa quien sube el documento | Flujo de aprobación obligatorio por versión (ver §5); solo la versión aprobada es visible al Operario |
 | Marcar un documento como obsoleto sin borrarlo | Media | Editor | Flag "Obsoleto" | Mismo mecanismo |
+| Imprimir una etiqueta de identificación de pieza en el momento de producción | Alta | Operario | Fuera del sistema documental (proceso ajeno, sin plantilla común gestionada aquí) | Formulario en el visor público (operario, pieza, utillaje, orden de producción, tipo de etiqueta, cantidad) que genera un PDF listo para imprimir |
 | No tener que editar el mismo dato en varios PDFs distintos | Media (visión a futuro, fuera del MVP) | Editor / Calidad | No existe — edición manual documento a documento | Catálogo de datos atómicos compartidos (Fase 1, ver §8) |
 
 ---
@@ -96,6 +97,7 @@ Producto de reemplazo de un sistema legado interno de Maflow. En esta fase **no 
 | Menor trabajo de mantenimiento documental | Catálogos maestros configurables (categoría, tipo, departamento) |
 | Visor accesible desde planta | Visor de PDF/imágenes embebido, sin login |
 | Gestión documental controlada | CRUD con histórico de versiones, en backoffice autenticado |
+| Etiquetado de pieza sin salir del sistema | Generación de etiqueta en PDF desde el visor público, según plantilla configurable |
 | Camino de evolución sin rediseño | Modelo de datos preparado para multi-planta y para datos atómicos compartidos, sin implementarlos aún |
 
 ### 4.3 Suposiciones y dependencias
@@ -119,6 +121,7 @@ Nivel alto, sin detalle de flujo (eso vive en los Casos de Uso):
 7. **Asignación de documentos a ámbitos**: un documento puede colgar de una línea, una pieza, una fase y/o una operación, sin duplicarse.
 8. **Gestión de catálogos maestros**: categorías, tipos de documento y departamentos, configurables.
 9. **Gestión de la estructura de producción**: alta/edición de líneas, piezas, fases y operaciones (hoja de ruta).
+10. **Generación de etiquetas de identificación**: desde el visor público, el Operario rellena un formulario (código de operario, código de pieza, utillaje, orden de producción, tipo de etiqueta, cantidad) y obtiene un PDF con la etiqueta repetida tantas veces como copias solicitadas, según una de las plantillas de etiqueta configuradas por el Administrador. Qué representa exactamente cada dato impreso en la etiqueta y cómo se numeran las copias se define en los Casos de Uso.
 
 ---
 
@@ -153,6 +156,7 @@ Prioridad de features para la primera versión operativa (MVP / Fase 0), de mayo
 4. Visor público con navegación equivalente al sistema legado (solo versiones aprobadas)
 5. Buscador transversal
 6. Gestión de catálogos maestros (categoría, tipo, departamento)
+7. Generación de etiquetas de identificación de pieza (incluye catálogo de tipos de etiqueta)
 
 Fuera del MVP, como evolución explícita del producto (no descartada, solo secuenciada después):
 
